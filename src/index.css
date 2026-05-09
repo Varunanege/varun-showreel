@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: #030108;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 211, 252, 0.2) transparent;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #030108;
+  color: white;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  cursor: none;
+  overflow-x: hidden;
+}
+
+@media (max-width: 767px) {
+  body { cursor: auto; }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(125, 211, 252, 0.28);
+  color: white;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+  cursor: none;
+}
+
+@media (max-width: 767px) {
+  button, a { cursor: auto; }
+}
+
+video, .will-change-transform {
+  transform: translateZ(0);
+}
+
+/* ========== GRAIN TEXTURE ========== */
+.grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+  mix-blend-mode: overlay;
+}
+
+/* ========== CLICK EFFECTS ========== */
+.click-ripple {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(125, 211, 252, 0.5) 0%, rgba(139, 92, 246, 0.22) 34%, transparent 70%);
+  box-shadow: 0 0 60px rgba(125, 211, 252, 0.32);
+  animation: rippleAnim 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+.click-ripple-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9998;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  animation: ringAnim 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.click-particle {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none;
+  border-radius: 999px;
+  background: rgba(219, 245, 255, 0.92);
+  box-shadow: 0 0 14px rgba(125, 211, 252, 0.7);
+  animation: particleDispersion 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+@keyframes rippleAnim {
+  0% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0.2);
+    filter: blur(2px);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(4);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(7);
+    filter: blur(10px);
+  }
+}
+
+@keyframes ringAnim {
+  0% {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(9);
+  }
+}
+
+@keyframes particleDispersion {
+  0% {
+    opacity: 0.82;
+    transform: translate(-50%, -50%) scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.15);
+    filter: blur(2.5px);
+  }
+}
+
+/* ========== FLOATING PARTICLES ========== */
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% {
+    transform: translateY(-100vh) translateX(var(--drift, 20px));
+    opacity: 0;
+  }
+}
+
+.floating-particle {
+  position: absolute;
+  bottom: -10px;
+  width: var(--size, 2px);
+  height: var(--size, 2px);
+  border-radius: 50%;
+  background: rgba(125, 211, 252, var(--alpha, 0.4));
+  box-shadow: 0 0 calc(var(--size, 2px) * 3) rgba(125, 211, 252, calc(var(--alpha, 0.4) * 0.8));
+  animation: floatUp var(--duration, 12s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  left: var(--left, 50%);
+  pointer-events: none;
+}
+
+/* ========== SCROLL INDICATOR ========== */
+@keyframes scrollBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+.scroll-indicator {
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+/* ========== REDUCED MOTION ========== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
